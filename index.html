@@ -23,7 +23,9 @@ nav button.active { background: var(--linen); color: var(--pine); }
 main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
 .panel { display:none; }
 .panel.active { display:block; }
-.card { background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(20,33,28,.1); } { outline: 2px dashed var(--copper); min-height: 60px; padding: .5rem; border-radius: 4px; } :empty:before { content: attr(data-placeholder); color: #999; }
+.card { background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(20,33,28,.1); }
+[contenteditable] { outline: 2px dashed var(--copper); min-height: 60px; padding: .5rem; border-radius: 4px; }
+[contenteditable]:empty:before { content: attr(data-placeholder); color: #999; }
 .profile-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
 .tag { display:inline-block; background: var(--teal); color: var(--linen); padding: .3rem .8rem; border-radius: 20px; font-size: .85rem; margin: .2rem; }
 #exportBtn { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--copper); color: white; border: none; padding: .8rem 1.5rem; border-radius: 50px; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(184,97,46,.4); }
@@ -48,12 +50,12 @@ main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
 
 <header>
   <h1>DIAMOND ROCK PRO</h1>
-  <p>Portfolio &amp; Storyboard</p>
+  <p>Portfolio & Storyboard</p>
 </header>
 
 <nav>
   <button class="active" onclick="showPanel('storyboard', this)">Storyboard</button>
-  <button onclick="showPanel('history', this)">Work History &amp; Services</button>
+  <button onclick="showPanel('history', this)">Work History & Services</button>
   <button onclick="showPanel('profile', this)">Profile</button>
 </nav>
 
@@ -141,10 +143,16 @@ function showPanel(id, btn) {
 }
 
 function exportFile() {
-  var sections = [];
+  var text = "";
   document.querySelectorAll(".card").forEach(function(card) {
     var label = card.querySelector(".section-label");
-    var body = card.querySelector(" , { type: "text/plain" });
+    var editable = card.querySelector("[contenteditable]");
+    if (label && editable) {
+      text += label.textContent.trim() + "\n";
+      text += editable.innerText.trim() + "\n\n";
+    }
+  });
+  var blob = new Blob([text], { type: "text/plain" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "diamond-rock-pro-export.txt";
